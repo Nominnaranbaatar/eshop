@@ -74,19 +74,22 @@ export function ScrollHero({ video, poster, children }: { video: string; poster?
 
   return (
     <section ref={trackRef} className="relative h-[240svh] bg-muted motion-reduce:h-auto">
-      <div className="sticky top-24 isolate flex h-[calc(100svh-6rem)] min-h-[32rem] items-end overflow-hidden">
-        <video
-          ref={videoRef}
-          src={video}
-          poster={poster}
-          muted
-          playsInline
-          preload="auto"
-          aria-hidden="true"
-          tabIndex={-1}
-          className="absolute inset-0 -z-10 h-full w-full object-cover object-[70%_center] motion-reduce:hidden"
-        />
-        {children}
+      <div className="sticky top-24 isolate h-[calc(100svh-6rem)] min-h-[32rem] overflow-hidden">
+        {/* next/image fill needs a relative/absolute parent; sticky alone triggers a warning. */}
+        <div className="relative flex h-full items-end">
+          <video
+            ref={videoRef}
+            src={video}
+            poster={poster}
+            muted
+            playsInline
+            preload="auto"
+            aria-hidden="true"
+            tabIndex={-1}
+            className="absolute inset-0 -z-10 h-full w-full object-cover object-[70%_center] motion-reduce:hidden"
+          />
+          {children}
+        </div>
       </div>
     </section>
   );

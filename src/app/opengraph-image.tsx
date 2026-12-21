@@ -21,8 +21,11 @@ export default function OpengraphImage() {
           color: "#3b2f27",
         }}
       >
-        <div style={{ display: "flex", width: 96, height: 96, borderRadius: 22, background: "#3b2f27", marginBottom: 40 }} />
-        <div style={{ fontSize: 120, fontStyle: "italic", letterSpacing: -3 }}>{STORE_NAME}</div>
+        <svg width="120" height="120" viewBox="0 0 64 64" style={{ marginBottom: 40 }}>
+          <path d="M12 58V30a20 20 0 0 1 40 0v28z" fill="#2b221c" />
+          <circle cx="32" cy="45" r="6" fill="#c08a5b" />
+        </svg>
+        <div style={{ fontSize: 110, letterSpacing: 28, textTransform: "uppercase" }}>{STORE_NAME}</div>
         <div style={{ fontSize: 44, color: "#7b6e63", marginTop: 12 }}>{STORE_TAGLINE}</div>
       </div>
     ),

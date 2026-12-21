@@ -23,7 +23,7 @@ export function AdminNavFrame({ path }: { path: string | null }) {
     <header className="border-b bg-card">
       <div className="mx-auto flex h-14 max-w-7xl items-center gap-6 overflow-x-auto px-4 sm:px-6">
         <Link href="/admin" className="shrink-0 font-heading text-lg">
-          <span className="italic">{STORE_NAME}</span> · {mn.admin.title}
+          <span className="tracking-[0.2em] uppercase">{STORE_NAME}</span> · {mn.admin.title}
         </Link>
         <nav className="flex gap-1 text-sm" aria-label={mn.admin.title}>
           {LINKS.map((l) => {
