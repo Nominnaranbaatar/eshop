@@ -32,7 +32,7 @@
 
 - [ ] Pro төлөвлөгөө (A7), регион `sin1` (`vercel.json`).
 - [ ] ✱ Production env бүгд бөглөгдсөн (`.env.example`-ийн жагсаалт). `NEXT_PUBLIC_APP_URL=https://<домэйн>`.
-- [ ] ✱ `CRON_SECRET` ≥ 16 тэмдэгт; Cron Jobs-д `/api/cron/reconcile` 5 минут тутам.
+- [ ] ✱ `CRON_SECRET` ≥ 16 тэмдэгт; Vercel Pro руу шилжиж `vercel.json` cron-ийг `*/5 * * * *` болгосон (Hobby дээр өдөрт 1 удаа, docs/DEPLOY_VERCEL.md).
 - [ ] ✱ `SHOW_SAMPLE_CONTENT` тохируулаагүй эсвэл `false`.
 - [ ] Preview орчинд `VERIFY_MN_MODE=mock` (бодит мөнгө орохгүй).
 - [ ] Deployment Protection: Preview нууц, Production нээлттэй.

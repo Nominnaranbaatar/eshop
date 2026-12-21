@@ -8,7 +8,9 @@ import { reconcile } from "@/server/orders/payments";
 import { ebarimtEnabled, ebarimtGateway } from "@/server/verifymn";
 
 /**
- * Every 5 min: Vercel Cron (vercel.json) or the Netlify scheduled function (netlify/functions/reconcile.mts).
+ * Backup sweep behind the QPay callback and the pay-page polling. Vercel Cron (vercel.json: daily at
+ * 03:00 Ulaanbaatar, the Hobby-plan limit; use every 5 min on Pro) or the Netlify scheduled function
+ * (netlify/functions/reconcile.mts, every 5 min).
  * Authorization: Bearer <CRON_SECRET>. Optional ?budget=<ms> (5–56 s) shortens the run for hosts with
  * tighter limits; the work is idempotent, so whatever is left is picked up on the next run.
  */
