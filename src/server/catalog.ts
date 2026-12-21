@@ -328,9 +328,36 @@ export async function getActiveProductSlugs(): Promise<string[]> {
   "use cache";
   cacheLife("hours");
   cacheTag(CATALOG_TAG);
-  const rows = await db()
-    .select({ slug: schema.products.slug })
-    .from(schema.products)
-    .where(and(eq(schema.products.status, "active"), ne(schema.products.slug, "")));
-  return rows.map((r) => r.slug);
+  try {
+    const rows = await db()
+      .select({ slug: schema.products.slug })
+      .from(schema.products)
+      .where(and(eq(schema.products.status, "active"), ne(schema.products.slug, "")));
+    return rows.map((r) => r.slug);
+  } catch (error) {
+    // Runs during `next build` (generateStaticParams), where Next hides the underlying cause.
+    console.error(`[catalog] product slugs query failed: ${describeDbError(error)}`);
+    throw error;
+  }
+}
+
+/**
+ * The driver-level reason behind a Drizzle "Failed query" (e.g. a missing table or a refused
+ * connection), for build logs. Postgres/Neon messages carry no credentials; SQL params are omitted.
+ */
+export function describeDbError(error: unknown): string {
+  const parts: string[] = [];
+  let e: unknown = error;
+  for (let depth = 0; e && depth < 5; depth++) {
+    const { name, code, message } = e as { name?: string; code?: string; message?: string };
+    const line = [name, code, message?.split("\n")[0]?.replace(/params:.*$/, "")].filter(Boolean).join(" ");
+    if (line && !line.startsWith("Error Failed query")) parts.push(line);
+    e = (e as { cause?: unknown }).cause;
+  }
+  const reasons = parts.join(" ← ");
+  if (/does not exist/.test(reasons)) return `${reasons} — the database has no tables yet: run migrations (npm run db:migrate) against it.`;
+  if (/ENOTFOUND|ECONNREFUSED|password authentication|Invalid URL|invalid connection/i.test(reasons)) {
+    return `${reasons} — check the DATABASE_URL value in the deployment's environment variables.`;
+  }
+  return reasons || "unknown error";
 }
