@@ -4,6 +4,7 @@ import { getApiUser } from "@/lib/auth/session";
 import { buildSignatureHeader, rawPathAndQuery } from "@/lib/verifymn/signature";
 import { payMockInvoice } from "@/server/verifymn/mock";
 import { callbackSecrets, verifyMode } from "@/server/verifymn";
+import { isProductionDeploy } from "@/lib/deploy-env";
 
 /**
  * DEV ONLY: simulate "customer paid in the bank app" for a mock invoice, then deliver a signed
@@ -11,7 +12,7 @@ import { callbackSecrets, verifyMode } from "@/server/verifymn";
  * Disabled unless VERIFY_MN_MODE=mock and not production.
  */
 export async function POST(_request: Request, ctx: RouteContext<"/api/dev/mock-pay/[invoiceId]">) {
-  if (verifyMode() !== "mock" || process.env.VERCEL_ENV === "production") {
+  if (verifyMode() !== "mock" || isProductionDeploy()) {
     return Response.json({ error: "not_found" }, { status: 404 });
   }
   const user = await getApiUser();

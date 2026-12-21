@@ -50,7 +50,7 @@ function parseArgs(argv: string[]) {
 
 export async function runSeed(argv: string[]) {
   const args = parseArgs(argv);
-  const isProduction = process.env.VERCEL_ENV === "production" || process.env.SEED_TARGET === "production";
+  const isProduction = process.env.VERCEL_ENV === "production" || process.env.APP_ENV === "production" || process.env.SEED_TARGET === "production";
   if (isProduction && !args.allowProduction) {
     throw new Error("Refusing to seed production without --allow-production (orders are never seeded there).");
   }

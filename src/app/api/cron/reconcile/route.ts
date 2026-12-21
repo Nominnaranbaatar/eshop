@@ -7,7 +7,11 @@ import { syncReceiptAndNotify } from "@/server/orders/after-paid";
 import { reconcile } from "@/server/orders/payments";
 import { ebarimtEnabled, ebarimtGateway } from "@/server/verifymn";
 
-/** Vercel Cron (every 5 min, vercel.json). Authorization: Bearer <CRON_SECRET>. */
+/**
+ * Every 5 min: Vercel Cron (vercel.json) or the Netlify scheduled function (netlify/functions/reconcile.mts).
+ * Authorization: Bearer <CRON_SECRET>. Optional ?budget=<ms> (5–56 s) shortens the run for hosts with
+ * tighter limits; the work is idempotent, so whatever is left is picked up on the next run.
+ */
 export const maxDuration = 60;
 
 function authorized(header: string | null): boolean {
@@ -22,19 +26,28 @@ function authorized(header: string | null): boolean {
   return given.length === expected.length && timingSafeEqual(given, expected);
 }
 
+const DEFAULT_BUDGET_MS = 56_000;
+
+function budgetMs(raw: string | null): number {
+  const n = Number(raw);
+  if (!raw || !Number.isFinite(n)) return DEFAULT_BUDGET_MS;
+  return Math.min(DEFAULT_BUDGET_MS, Math.max(5_000, Math.round(n)));
+}
+
 export async function GET(request: Request) {
   if (!authorized(request.headers.get("authorization"))) {
     return Response.json({ error: "unauthorized" }, { status: 401 });
   }
   const started = Date.now();
-  const summary = await reconcile(paymentDeps(), { deadlineMs: 40_000 });
+  const budget = budgetMs(new URL(request.url).searchParams.get("budget"));
+  const summary = await reconcile(paymentDeps(), { deadlineMs: Math.round(budget * 0.7) });
 
   // eBarimt: issue missing receipts, resend RESULT_UNKNOWN with the same key, re-issue after refunds.
   const receipts = { synced: 0, failed: 0 };
   if (ebarimtEnabled()) {
     const gw = ebarimtGateway();
     for (const orderId of await ordersNeedingReceiptSync(20)) {
-      if (Date.now() - started > 52_000) break;
+      if (Date.now() - started > budget - 4_000) break;
       const r = await syncReceiptAndNotify(gw, orderId).catch(() => ({ action: "failed" as const }));
       if (r.action === "failed") receipts.failed++;
       else receipts.synced++;
@@ -42,6 +55,6 @@ export async function GET(request: Request) {
   }
 
   // Confirmation emails that never reached the provider (after() failed or the payment was found by cron).
-  const emails = await sweepConfirmations({ limit: 20, deadline: started + 56_000 });
+  const emails = await sweepConfirmations({ limit: 20, deadline: started + budget });
   return Response.json({ ...summary, receipts, emails }, { headers: { "cache-control": "no-store" } });
 }

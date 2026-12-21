@@ -1,5 +1,6 @@
 import "server-only";
 import type { EmailContent } from "@/lib/email/templates";
+import { isProductionDeploy } from "@/lib/deploy-env";
 
 /**
  * Resend transport (REST, no SDK). Every send carries an Idempotency-Key, so a retry from
@@ -17,7 +18,7 @@ export type SendResult =
   | { ok: true; id: string | null; duplicate?: boolean; dev?: boolean }
   | { ok: false; code: string; retryable: boolean };
 
-const isProduction = () => process.env.VERCEL_ENV === "production";
+const isProduction = () => isProductionDeploy();
 
 export type Transport = (input: SendInput) => Promise<SendResult>;
 

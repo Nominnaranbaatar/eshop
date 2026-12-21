@@ -3,6 +3,7 @@ import { envSubset } from "@/lib/env";
 import type { EbarimtGateway, QpayGateway } from "@/lib/verifymn/types";
 import { liveGateway } from "./live";
 import { mockEbarimtGateway, mockGateway } from "./mock";
+import { isProductionDeploy } from "@/lib/deploy-env";
 
 /** Dev-only secret for signing mock callbacks; mock mode itself is refused in production. */
 const MOCK_CALLBACK_SECRET = "maison-mock-callback-secret-dev-only";
@@ -12,7 +13,7 @@ export function verifyMode(): "live" | "mock" {
 }
 
 function assertMockAllowed() {
-  if (process.env.VERCEL_ENV === "production") throw new Error("VERIFY_MN_MODE=mock is not allowed in production");
+  if (isProductionDeploy()) throw new Error("VERIFY_MN_MODE=mock is not allowed in production");
 }
 
 export function qpay(): QpayGateway {

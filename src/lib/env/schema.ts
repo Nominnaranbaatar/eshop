@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isProductionDeploy } from "../deploy-env";
 
 /**
  * Pure schema (no `server-only`) so instrumentation.ts and tests can import it.
@@ -10,6 +11,8 @@ export const serverEnvBase = z
   .object({
     NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
     VERCEL_ENV: z.enum(["production", "preview", "development"]).optional(),
+    /** Explicit deployment override (any host): production | preview | development. */
+    APP_ENV: z.enum(["production", "preview", "development"]).optional(),
 
     NEXT_PUBLIC_APP_URL: z.url(),
     DATABASE_URL: z.url(),
@@ -74,7 +77,7 @@ export function parseEnvSubset<K extends ServerEnvKey>(
 }
 
 export const serverEnvSchema = serverEnvBase.superRefine((env, ctx) => {
-    const isProd = env.VERCEL_ENV === "production";
+    const isProd = isProductionDeploy({ APP_ENV: env.APP_ENV, VERCEL_ENV: env.VERCEL_ENV });
     if (isProd && env.VERIFY_MN_MODE === "mock") {
       ctx.addIssue({ code: "custom", path: ["VERIFY_MN_MODE"], message: "mock mode is not allowed in production" });
     }

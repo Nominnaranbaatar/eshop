@@ -1,0 +1,12 @@
+# Netlify build settings. Next.js runs through Netlify's OpenNext adapter (detected automatically).
+# Secrets are NOT set here: add them in Site configuration → Environment variables (see docs/DEPLOY_NETLIFY.md).
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "24"
+
+[functions]
+  # The scheduled cron function (netlify/functions/reconcile.mts).
+  directory = "netlify/functions"

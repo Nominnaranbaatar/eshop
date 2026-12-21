@@ -2,12 +2,13 @@ import "server-only";
 import { envSubset } from "@/lib/env";
 import { appUrl } from "@/server/verifymn";
 import type { FingerprintConfig } from "./fingerprint";
+import { isProductionDeploy } from "@/lib/deploy-env";
 
 /**
  * Without keys, development uses a labelled mock model and a local visitor id. Production
  * never falls back: missing keys make the chat answer 503 instead of running unguarded.
  */
-const isProduction = () => process.env.VERCEL_ENV === "production";
+const isProduction = () => isProductionDeploy();
 
 export class AiNotConfigured extends Error {}
 

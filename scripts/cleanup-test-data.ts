@@ -18,7 +18,7 @@ const TEST_SLUG = "^(e2e|it)-";
 const TEST_VISITOR = "^(dev|e2e|it)-";
 
 async function main() {
-  if (process.env.VERCEL_ENV === "production") throw new Error("refusing to run against production");
+  if (process.env.VERCEL_ENV === "production" || process.env.APP_ENV === "production") throw new Error("refusing to run against production");
   const apply = process.argv.includes("--yes");
   const pool = new Pool({ connectionString: process.env.DATABASE_URL_UNPOOLED });
   const c = await pool.connect();

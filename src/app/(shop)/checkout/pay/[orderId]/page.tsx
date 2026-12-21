@@ -7,6 +7,7 @@ import { formatOrderNumber } from "@/lib/format";
 import { mn } from "@/lib/i18n/mn";
 import { getPayView } from "@/server/orders/view";
 import { verifyMode } from "@/server/verifymn";
+import { isProductionDeploy } from "@/lib/deploy-env";
 
 export const metadata: Metadata = { title: "Төлбөр", robots: { index: false } };
 
@@ -28,7 +29,7 @@ async function PayContents({ params }: { params: PageProps<"/checkout/pay/[order
   if (!view) notFound();
 
   // Mock pay button: dev/preview only; mock mode itself is refused in production by env validation.
-  const mock = verifyMode() === "mock" && process.env.VERCEL_ENV !== "production";
+  const mock = verifyMode() === "mock" && !isProductionDeploy();
 
   return (
     <>

@@ -7,7 +7,7 @@ import { parseServerEnv } from "@/lib/env/schema";
 export type Check = { level: "ok" | "fail" | "warn"; label: string };
 
 export function productionEnvChecks(source: Record<string, string | undefined>): Check[] {
-  const env = { ...source, VERCEL_ENV: "production" };
+  const env = { ...source, APP_ENV: "production", VERCEL_ENV: "production" };
   const out: Check[] = [];
 
   try {
